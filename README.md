@@ -1,6 +1,6 @@
 # portfolio-infra
 
-Ops home for the Portfolio classroom cloud path. Separate git repo from the Next app (`Portfolio`) and analytics (`portfolio-data`), same shape as a company infra repo.
+Ops home for the Portfolio classroom cloud path. **Private** GitHub repo for now. Separate from the Next app (`Portfolio`) and analytics (`portfolio-data`), same shape as a company infra repo.
 
 | Folder | Job today | Grows into |
 |---|---|---|
@@ -15,7 +15,7 @@ Ops home for the Portfolio classroom cloud path. Separate git repo from the Next
 3. **GitHub Actions** plans on PR and applies on `main` (dev) as `portfolio-tf-runner` via **Workload Identity Federation** (no JSON key)
 4. Laptop ADC / impersonation remains for bootstrap and break-glass
 
-Classroom uses **one GCP project** for both env folders; companies usually give prod its own project. Prod modules stay off in classroom `tfvars` so we do not duplicate the VPC.
+Classroom uses **one GCP project** for both env folders; companies usually give prod its own project (and usually its own VPC and cluster). Here **dev** owns `portfolio-vpc`; **prod** keeps modules off (`enable_network = false`) so CI can still plan that root without creating a second network in the shared project.
 
 Lesson walkthrough: [platform-cloud](https://github.com/anadi2311/portfolio) Learn lesson *After the gcloud path: Terraform* / Practice lab infrastructure as code.
 
