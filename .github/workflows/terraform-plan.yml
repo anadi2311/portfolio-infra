@@ -39,7 +39,8 @@ jobs:
         run: terraform init -input=false
 
       - name: terraform fmt
-        run: terraform fmt -check -recursive ../..
+        working-directory: terraform
+        run: terraform fmt -check -recursive
 
       - name: terraform validate
         run: terraform validate
