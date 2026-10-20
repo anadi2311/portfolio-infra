@@ -20,6 +20,9 @@ jobs:
   plan-dev:
     name: plan envs/dev
     runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-portfolio-dev
+      cancel-in-progress: false
     defaults:
       run:
         working-directory: terraform/envs/dev
@@ -46,17 +49,14 @@ jobs:
         run: terraform validate
 
       - name: terraform plan
-        id: plan
-        run: terraform plan -no-color -input=false
-        continue-on-error: true
-
-      - name: Plan status
-        if: steps.plan.outcome == 'failure'
-        run: exit 1
+        run: terraform plan -no-color -input=false -lock-timeout=5m
 
   plan-prod:
     name: plan envs/prod
     runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-portfolio-prod
+      cancel-in-progress: false
     defaults:
       run:
         working-directory: terraform/envs/prod
@@ -76,4 +76,4 @@ jobs:
         run: terraform init -input=false
 
       - name: terraform plan
-        run: terraform plan -no-color -input=false
+        run: terraform plan -no-color -input=false -lock-timeout=5m

@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "terraform/**"
-      - ".github/workflows/terraform-*.yml"
   workflow_dispatch:
     inputs:
       environment:
@@ -21,10 +20,6 @@ permissions:
   contents: read
   id-token: write
 
-concurrency:
-  group: terraform-apply-${{ github.event.inputs.environment || 'dev' }}
-  cancel-in-progress: false
-
 env:
   WIF_PROVIDER: projects/839812054913/locations/global/workloadIdentityPools/github-pool/providers/github-provider
   TF_RUNNER_SA: portfolio-tf-runner@project-e829cadf-c283-4627-9fd.iam.gserviceaccount.com
@@ -34,6 +29,9 @@ jobs:
     name: apply envs/dev
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev')
     runs-on: ubuntu-latest
+    concurrency:
+      group: terraform-portfolio-dev
+      cancel-in-progress: false
     defaults:
       run:
         working-directory: terraform/envs/dev
@@ -53,13 +51,16 @@ jobs:
         run: terraform init -input=false
 
       - name: terraform apply
-        run: terraform apply -auto-approve -input=false
+        run: terraform apply -auto-approve -input=false -lock-timeout=5m
 
   apply-prod:
     name: apply envs/prod
     if: github.event_name == 'workflow_dispatch' && inputs.environment == 'prod'
     runs-on: ubuntu-latest
     environment: prod
+    concurrency:
+      group: terraform-portfolio-prod
+      cancel-in-progress: false
     defaults:
       run:
         working-directory: terraform/envs/prod
@@ -79,4 +80,4 @@ jobs:
         run: terraform init -input=false
 
       - name: terraform apply
-        run: terraform apply -auto-approve -input=false
+        run: terraform apply -auto-approve -input=false -lock-timeout=5m
