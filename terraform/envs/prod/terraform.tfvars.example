@@ -1,0 +1,8 @@
+project_id = "YOUR_PROJECT_ID"
+region     = "us-central1"
+
+# Classroom: leave modules off (same GCP project as dev; avoid duplicate VPC).
+enable_network             = false
+manage_classroom_secret    = false
+create_terraform_runner_sa = false
+create_lab_extra_subnet    = false
