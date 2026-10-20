@@ -42,9 +42,15 @@ terraform plan    # expect No changes after import/migrate
 
 CI applies this env via GitHub Actions + Workload Identity Federation as `portfolio-tf-runner`.
 
-## Prod
+## Prod vs dev (isolation)
 
-Same modules, different GCS prefix (`terraform/portfolio/prod`). Classroom `terraform.tfvars` keeps `enable_network = false` so we do not duplicate the shared-project VPC. Companies usually use a **separate GCP project** for prod.
+| Layer | Classroom today | Typical company next step |
+|---|---|---|
+| State | Separate GCS prefixes (`…/dev`, `…/prod`) | Same, often per project |
+| Modules | Same code; prod flags off | Same code; prod flags on in a **second project** |
+| VPC / GKE | One VPC from **dev**; no second cluster in Terraform | Separate VPC + cluster per env project |
+
+Classroom `ci.auto.tfvars` / `terraform.tfvars` keep `enable_network = false` on prod so we do not duplicate the shared-project VPC.
 
 ```bash
 cd portfolio-infra/terraform/envs/prod
