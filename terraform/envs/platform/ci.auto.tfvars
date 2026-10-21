@@ -1,4 +1,4 @@
-# Non-secret classroom knobs committed for CI. Local terraform.tfvars can override.
+# Non-secret classroom knobs for the shared platform root. Local terraform.tfvars can override.
 project_id = "project-e829cadf-c283-4627-9fd"
 region     = "us-central1"
 

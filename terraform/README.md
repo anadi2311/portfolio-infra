@@ -1,21 +1,21 @@
 # terraform/
 
-GCP infrastructure as code for the Portfolio classroom. Layout matches a company infra repo (shared modules + per-env roots + GCS remote state).
+GCP infrastructure as code for the Portfolio classroom. One env root owns the **shared platform** (network, runner, secret slots). Dev vs prod *app* installs belong under `charts/` and Argo later, not a second Terraform twin that creates nothing.
 
 ## Layout
 
 ```text
 terraform/
-  modules/           # shared building blocks
+  modules/
     portfolio_network/
     portfolio_secrets/
     portfolio_runner/
   envs/
-    dev/             # classroom / non-prod — state prefix terraform/portfolio/dev
-    prod/            # separate state prefix; modules off until a real prod project
+    platform/        # shared project VPC + runner + demo secret
+                     # GCS prefix: terraform/portfolio/dev  (historical name; one notebook)
 ```
 
-Run every `terraform` command from an **env directory** (`envs/dev` or `envs/prod`), not from this folder.
+Run every `terraform` command from `envs/platform`, not from this folder.
 
 ## Prerequisites
 
@@ -29,10 +29,10 @@ gcloud auth application-default login
 gcloud auth application-default set-quota-project "$(gcloud config get-value project)"
 ```
 
-## Dev (classroom)
+## Platform (classroom)
 
 ```bash
-cd portfolio-infra/terraform/envs/dev
+cd portfolio-infra/terraform/envs/platform
 cp terraform.tfvars.example terraform.tfvars   # first time only
 # Edit project_id
 
@@ -42,22 +42,14 @@ terraform plan    # expect No changes after import/migrate
 
 CI applies this env via GitHub Actions + Workload Identity Federation as `portfolio-tf-runner`.
 
-## Prod vs dev (isolation)
+## Soft wall vs hard wall
 
-| Layer | Classroom today | Typical company next step |
+| Layer | Soft wall (Portfolio classroom) | Hard wall (many companies) |
 |---|---|---|
-| State | Separate GCS prefixes (`…/dev`, `…/prod`) | Same, often per project |
-| Modules | Same code; prod flags off | Same code; prod flags on in a **second project** |
-| VPC / GKE | One VPC from **dev**; no second cluster in Terraform | Separate VPC + cluster per env project |
-
-Classroom `ci.auto.tfvars` / `terraform.tfvars` keep `enable_network = false` on prod so we do not duplicate the shared-project VPC.
-
-```bash
-cd portfolio-infra/terraform/envs/prod
-cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform plan
-```
+| GCP project | One | Separate project for prod |
+| VPC / GKE | One of each (when GKE exists) | Often separate per project |
+| Terraform | One platform root | Often one root per project |
+| App installs | Namespaces + Helm values (dev / prod) | Same pattern *inside* each project, or stricter |
 
 ## Safety
 

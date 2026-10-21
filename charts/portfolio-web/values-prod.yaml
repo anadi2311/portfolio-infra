@@ -1,0 +1,8 @@
+# Reader install on the same shared cluster (soft wall).
+# Same chart, different namespace, secret ids, and hostname.
+
+namespace: learn-prod
+replicaCount: 1
+image:
+  repository: ghcr.io/anadi2311/portfolio
+  tag: "replace-me"
