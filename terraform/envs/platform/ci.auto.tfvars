@@ -6,5 +6,5 @@ enable_network             = true
 create_lab_extra_subnet    = false
 manage_classroom_secret    = true
 create_terraform_runner_sa = true
-# Cluster create waits for a later PR that sets this true (node charges).
-enable_gke = false
+# Creates zonal portfolio-lab (one e2-medium). Delete when the lab sleeps.
+enable_gke = true
