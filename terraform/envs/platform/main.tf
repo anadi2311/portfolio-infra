@@ -25,3 +25,16 @@ module "runner" {
 
   project_id = var.project_id
 }
+
+module "gke" {
+  source = "../../modules/portfolio_gke"
+  count  = var.enable_gke ? 1 : 0
+
+  project_id   = var.project_id
+  cluster_name = var.gke_cluster_name
+  location     = var.gke_location
+  network      = module.network[0].vpc_name
+  subnetwork   = module.network[0].subnet_self_link
+
+  depends_on = [module.network]
+}

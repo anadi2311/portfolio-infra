@@ -17,3 +17,13 @@ output "terraform_runner_email" {
   value       = try(module.runner[0].email, null)
   description = "CI runner service account email."
 }
+
+output "gke_cluster_name" {
+  value       = try(module.gke[0].cluster_name, null)
+  description = "Classroom GKE cluster name when enable_gke is true."
+}
+
+output "gke_location" {
+  value       = try(module.gke[0].location, null)
+  description = "Classroom GKE location when enable_gke is true."
+}

@@ -5,3 +5,6 @@ enable_network              = true
 create_lab_extra_subnet     = false
 manage_classroom_secret     = true
 create_terraform_runner_sa  = true
+enable_gke                  = false
+# gke_location              = "us-central1-a"
+# gke_cluster_name          = "portfolio-lab"
