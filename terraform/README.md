@@ -10,8 +10,9 @@ terraform/
     portfolio_network/
     portfolio_secrets/
     portfolio_runner/
+    portfolio_gke/     # classroom cluster; gated by enable_gke
   envs/
-    platform/        # shared project VPC + runner + demo secret
+    platform/        # shared project VPC + runner + demo secret (+ optional GKE)
                      # GCS prefix: terraform/portfolio/dev  (historical name; one notebook)
 ```
 
@@ -40,7 +41,9 @@ terraform init
 terraform plan    # expect No changes after import/migrate
 ```
 
-CI applies this env via GitHub Actions + Workload Identity Federation as `portfolio-tf-runner`.
+CI plans this env on pull requests via GitHub Actions + Workload Identity Federation as `portfolio-tf-runner`. **Apply is manual only** (`workflow_dispatch` on `terraform-apply.yml`): merge does not change Google by itself.
+
+`enable_gke` defaults to `false` in `ci.auto.tfvars`. Flip it in a reviewed PR when you accept node charges; after merge, run Terraform apply from the Actions tab. Do not leave `portfolio-lab` running overnight unless you intend to pay.
 
 ## Soft wall vs hard wall
 

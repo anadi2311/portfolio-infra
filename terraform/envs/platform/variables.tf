@@ -65,3 +65,21 @@ variable "create_terraform_runner_sa" {
   description = "Manage the CI runner service account and its project roles."
   default     = true
 }
+
+variable "enable_gke" {
+  type        = bool
+  description = "Manage the classroom GKE cluster (portfolio-lab). Keep false until you accept node charges."
+  default     = false
+}
+
+variable "gke_location" {
+  type        = string
+  description = "Zone for the zonal classroom cluster."
+  default     = "us-central1-a"
+}
+
+variable "gke_cluster_name" {
+  type        = string
+  description = "GKE cluster name."
+  default     = "portfolio-lab"
+}

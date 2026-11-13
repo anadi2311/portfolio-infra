@@ -1,10 +1,10 @@
 name: Terraform apply
 
+# Manual only: review the PR plan, merge to main, then run this workflow
+# from the Actions tab when you intend to change Google. Chart/Helm edits
+# never needed an apply; keeping push-to-main off avoids surprise applies
+# when terraform/** changes land with no human click.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "terraform/**"
   workflow_dispatch:
 
 permissions:
