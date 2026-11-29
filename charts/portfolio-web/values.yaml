@@ -10,7 +10,15 @@ image:
   tag: "replace-me"
   pullPolicy: IfNotPresent
 
-imagePullSecrets: []
+imagePullSecrets:
+  - name: ghcr-pull-secret
+
+# Pulls a read-only GHCR .dockerconfigjson payload from Google Secret Manager
+# via External Secrets Operator so the container package stays Private.
+ghcrPullSecret:
+  enabled: true
+  secretName: ghcr-pull-secret
+  remoteKey: portfolio-ghcr-pull-secret
 
 containerPort: 3000
 
