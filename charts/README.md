@@ -1,17 +1,17 @@
 # charts/
 
-Helm charts for **app installs** on the shared classroom cluster (soft wall).
+Helm charts for **app installs** on the shared classroom GKE cluster (soft wall).
 
-Terraform under `terraform/envs/platform` owns the VPC, runner SA, and Secret Manager *slots*. This folder will own how Learn runs more than once:
+Terraform under `terraform/envs/platform` owns the VPC, runner SA, Secret Manager slots, and GKE cluster. `charts/portfolio-web/` owns deploying the Next.js app into `learn-dev` and `learn-prod`:
 
-| Install | Intended namespace | Hostname (later) |
-|---|---|---|
-| Practice | `learn-dev` | nip.io / `dev.` hostname |
-| Readers | `learn-prod` | apex or prod hostname |
+| Environment | Namespace | Values file | Secret Manager keys |
+|---|---|---|---|
+| Practice | `learn-dev` | `values-dev.yaml` | `portfolio-dev-*` |
+| Production | `learn-prod` | `values-prod.yaml` | `portfolio-prod-*` |
 
-Promote path (build image → deploy to `learn-dev` → accept → deploy same tag to `learn-prod`) is taught in the Helm / CI lesson. Placeholders here keep the repo shape honest before those charts ship.
+Validate and render locally before deploying:
 
-```text
-charts/
-  portfolio-web/     # thin stub until helm-git-cicd fills templates
+```bash
+helm lint charts/portfolio-web -f charts/portfolio-web/values-dev.yaml --set image.tag=deadbeef
+helm template portfolio-web charts/portfolio-web -f charts/portfolio-web/values-dev.yaml --set image.tag=deadbeef
 ```

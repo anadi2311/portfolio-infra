@@ -1,8 +1,24 @@
-# Practice install on the shared cluster (soft wall).
-# Full templates arrive with the Helm / CI lesson; knobs stay named here.
+# Practice environment (learn-dev) on the shared GKE cluster.
+# Auto-deployed after every merge to main with --set image.tag=<git-sha>.
 
 namespace: learn-dev
 replicaCount: 1
+
 image:
   repository: ghcr.io/anadi2311/portfolio
   tag: "replace-me"
+
+ingress:
+  enabled: true
+  className: "gce"
+  host: ""
+
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef:
+        key: portfolio-dev-database-url
+    - secretKey: AUTH_SECRET
+      remoteRef:
+        key: portfolio-dev-auth-secret
