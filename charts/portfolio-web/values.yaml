@@ -1,0 +1,56 @@
+# Shared defaults for all environments.
+# Override per environment in values-dev.yaml or values-prod.yaml,
+# and pass --set image.tag=<git-sha> at deploy time.
+
+namespace: learn-dev
+replicaCount: 1
+
+image:
+  repository: ghcr.io/anadi2311/portfolio
+  tag: "replace-me"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+containerPort: 3000
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  # GKE built-in HTTP(S) Load Balancer ingress controller.
+  className: "gce"
+  host: ""
+  annotations: {}
+
+env:
+  NODE_ENV: "production"
+  AUTH_TRUST_HOST: "true"
+
+# Name of the Kubernetes Secret mounted into the Pod via envFrom.
+secretName: portfolio-web-env
+
+# External Secrets Operator (ESO) pulls secret values from Google Secret Manager
+# into the Kubernetes Secret named above.
+externalSecret:
+  enabled: true
+  refreshInterval: 1h
+  secretStoreRef:
+    name: gcp-secret-manager
+    kind: ClusterSecretStore
+  data: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  path: /about
+  initialDelaySeconds: 10
+  periodSeconds: 15

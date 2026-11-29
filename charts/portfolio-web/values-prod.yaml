@@ -1,8 +1,24 @@
-# Reader install on the same shared cluster (soft wall).
-# Same chart, different namespace, secret ids, and hostname.
+# Production environment (learn-prod) on the shared GKE cluster.
+# Promoted manually after human acceptance on learn-dev using the SAME image.tag=<git-sha>.
 
 namespace: learn-prod
 replicaCount: 1
+
 image:
   repository: ghcr.io/anadi2311/portfolio
   tag: "replace-me"
+
+ingress:
+  enabled: true
+  className: "gce"
+  host: ""
+
+externalSecret:
+  enabled: true
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef:
+        key: portfolio-prod-database-url
+    - secretKey: AUTH_SECRET
+      remoteRef:
+        key: portfolio-prod-auth-secret

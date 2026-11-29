@@ -1,6 +1,6 @@
 apiVersion: v2
 name: portfolio-web
-description: Placeholder chart for Learn on the shared classroom GKE (soft wall).
+description: Helm chart for the Portfolio Next.js web application (soft-wall dev and prod installs on GKE).
 type: application
-version: 0.0.1
-appVersion: "0.0.0"
+version: 0.1.0
+appVersion: "0.1.0"
