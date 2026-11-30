@@ -28,10 +28,12 @@ service:
 
 ingress:
   enabled: true
-  # GKE built-in HTTP(S) Load Balancer ingress controller.
-  className: "gce"
+  # GKE's built-in HTTP(S) Load Balancer controller watches the annotation
+  # kubernetes.io/ingress.class: "gce" (GKE does not ship a gce IngressClass).
+  className: ""
   host: ""
-  annotations: {}
+  annotations:
+    kubernetes.io/ingress.class: "gce"
 
 env:
   NODE_ENV: "production"
