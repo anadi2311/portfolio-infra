@@ -10,7 +10,8 @@ image:
 
 ingress:
   enabled: true
-  host: ""
+  host: "anadi.space"
+  tlsSecretName: "cloudflare-origin-tls"
 
 externalSecret:
   enabled: true

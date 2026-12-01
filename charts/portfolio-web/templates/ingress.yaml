@@ -14,6 +14,14 @@ spec:
   {{- if .Values.ingress.className }}
   ingressClassName: {{ .Values.ingress.className }}
   {{- end }}
+  {{- if .Values.ingress.tlsSecretName }}
+  tls:
+    - secretName: {{ .Values.ingress.tlsSecretName }}
+      {{- if .Values.ingress.host }}
+      hosts:
+        - {{ .Values.ingress.host | quote }}
+      {{- end }}
+  {{- end }}
   defaultBackend:
     service:
       name: {{ include "portfolio-web.name" . }}
