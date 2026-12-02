@@ -10,7 +10,8 @@ image:
 
 ingress:
   enabled: true
-  host: ""
+  host: "anadi.space"
+  tlsSecretName: "cloudflare-origin-tls"
 
 externalSecret:
   enabled: true
@@ -21,3 +22,21 @@ externalSecret:
     - secretKey: AUTH_SECRET
       remoteRef:
         key: portfolio-prod-auth-secret
+    - secretKey: GRAFANA_WRITE_TOKEN
+      remoteRef:
+        key: portfolio-prod-grafana-write-token
+    - secretKey: GRAFANA_LOKI_URL
+      remoteRef:
+        key: portfolio-prod-grafana-loki-url
+    - secretKey: GRAFANA_LOKI_USER
+      remoteRef:
+        key: portfolio-prod-grafana-loki-user
+    - secretKey: GRAFANA_PROM_URL
+      remoteRef:
+        key: portfolio-prod-grafana-prom-url
+    - secretKey: GRAFANA_PROM_USER
+      remoteRef:
+        key: portfolio-prod-grafana-prom-user
+    - secretKey: SENTRY_DSN
+      remoteRef:
+        key: portfolio-prod-sentry-dsn

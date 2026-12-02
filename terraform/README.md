@@ -1,6 +1,6 @@
 # terraform/
 
-GCP infrastructure as code for the Portfolio classroom. One env root owns the **shared platform** (network, runner, secret slots). Dev vs prod *app* installs belong under `charts/` and Argo later, not a second Terraform twin that creates nothing.
+GCP infrastructure as code for the Portfolio classroom. One env root owns the **shared platform** (network, runner, secret slots, and GKE cluster). Dev vs prod *app* installs live under `../charts/portfolio-web` (`values-dev.yaml` and `values-prod.yaml`), not a second Terraform twin.
 
 ## Layout
 

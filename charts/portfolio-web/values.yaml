@@ -32,6 +32,7 @@ ingress:
   # kubernetes.io/ingress.class: "gce" (GKE does not ship a gce IngressClass).
   className: ""
   host: ""
+  tlsSecretName: ""
   annotations:
     kubernetes.io/ingress.class: "gce"
 
