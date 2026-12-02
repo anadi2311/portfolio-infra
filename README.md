@@ -1,53 +1,48 @@
 # portfolio-infra
 
-Ops home for the Portfolio classroom cloud path. Separate from the Next app (`Portfolio`) and analytics (`portfolio-data`). Layout follows a common company pattern: **one Terraform root for the shared platform**, then **Helm / Argo for app installs** (dev and prod on the same cluster).
+Infrastructure, Kubernetes packaging, and observability dashboards for [https://anadi.space](https://anadi.space). Separate from the Next.js app (`Portfolio`) and the CDC analytics stack (`portfolio-data`).
 
-| Folder | Job today | Grows into |
-|---|---|---|
-| `terraform/envs/platform` | One GCP project: VPC, runner SA, Secret Manager slots | GKE pointer, more IAM |
-| `terraform/modules/` | Shared building blocks | Same |
-| `charts/` | Placeholders for Learn installs | `values-dev` / `values-prod` namespaces |
-| `argocd/` | Empty placeholder | Argo CD Applications per install |
+Layout follows a standard platform pattern: **one Terraform root for the shared Google Cloud platform**, **one Helm chart installed per namespace (`learn-dev` and `learn-prod`)**, and **Dashboards as Code** for Grafana Cloud.
+
+| Folder | Responsibility |
+|---|---|
+| `terraform/envs/platform` | Shared GCP project resources: custom VPC, Workload Identity runners, Google Secret Manager slots, and optional GKE cluster (`enable_gke`) |
+| `terraform/modules/` | Reusable modules (`portfolio_network`, `portfolio_secrets`, `portfolio_runner`, `portfolio_gke`) |
+| `charts/portfolio-web/` | Complete Helm chart (`Deployment`, `Service`, `Ingress` with Cloudflare Origin TLS, `ExternalSecret`) plus `values-dev.yaml` (`dev.anadi.space`) and `values-prod.yaml` (`anadi.space`) |
+| `k8s/external-secrets/` | `ClusterSecretStore` connecting External Secrets Operator on GKE to Google Secret Manager |
+| `grafana/` | Importable 6-panel Grafana Cloud dashboard JSON (`anadi-space-production-health.json`) |
 
 ## Soft wall (this classroom)
 
 ```text
 One GCP project
-  └── one VPC (+ later one GKE)
-        ├── namespace learn-dev   ← Helm / Argo (practice)
-        └── namespace learn-prod  ← Helm / Argo (readers)
+  └── one custom VPC + GKE cluster (portfolio-lab, gated by enable_gke)
+        ├── namespace learn-dev   <- Helm + ExternalSecret (dev.anadi.space)
+        └── namespace learn-prod  <- Helm + ExternalSecret (anadi.space)
 
-Terraform owns the cloud under that: network, IAM, secret *slots*.
-App env split (dev vs prod URLs, DB URLs) lives in charts + CI, not a second empty TF folder.
+Terraform owns the cloud underneath: VPC, IAM / Workload Identity, GKE, and Secret Manager slots.
+Environment differences (hostnames, replica counts, secret prefixes) live in Helm values + GitHub Actions.
 ```
 
-Companies that need a **hard wall** give prod its own GCP project (often its own VPC and cluster). We teach that option in the Learn lesson; we do not stand up a second project on free credits.
+Companies that require a **hard wall** give production its own GCP project, VPC, and cluster. We teach both patterns in the curriculum while running a soft wall (and sleeping GKE with `enable_gke = false` when idle) to keep cloud spend minimal.
 
-## Company shape (short)
+## Companion lessons on `anadi.space`
 
-1. **Shared modules** under `terraform/modules/`
-2. **One platform env** (`envs/platform`) with GCS remote state
-3. **GitHub Actions** plans on PR and applies on `main` as `portfolio-tf-runner` via **Workload Identity Federation**
-4. Laptop ADC / impersonation for bootstrap and break-glass
-5. **charts/** + **argocd/** for installing Learn more than once on the shared cluster ([Helm, Git, and CI/CD](https://github.com/anadi2311/portfolio) lesson)
+- [Chapter 12: Cloud accounts, networks, and secrets](https://anadi.space/learn/engineering/platform-cloud)
+- [Chapter 13: Helm, Git, and CI/CD](https://anadi.space/learn/engineering/helm-git-cicd)
+- [Chapter 14: CDN, DNS, and the edge](https://anadi.space/learn/engineering/cdn-edge)
+- [Chapter 15: Monitoring and observability](https://anadi.space/learn/engineering/observability)
 
-Lesson walkthrough: [platform-cloud](https://github.com/anadi2311/portfolio) Learn lesson *After the gcloud path: Terraform*.
+## Reproduce in your own GCP project
 
-## Quick start (platform)
+The live state bucket, Workload Identity bindings, and GKE cluster belong to the author's GCP project. To run these labs yourself, fork this repository and point `project_id` and backend state at your own free-tier GCP project:
 
 ```bash
 cd terraform/envs/platform
 cp terraform.tfvars.example terraform.tfvars
-# set project_id
+# set your own project_id
 terraform init
 terraform plan
 ```
 
 See [`terraform/README.md`](terraform/README.md) for details.
-
-## CI auth
-
-- Workload Identity Pool: `github-pool`
-- Provider: `github-provider`
-- Service account: `portfolio-tf-runner@project-e829cadf-c283-4627-9fd.iam.gserviceaccount.com`
-- Bound to repository: `anadi2311/portfolio-infra`
