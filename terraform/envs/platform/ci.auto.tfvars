@@ -7,4 +7,4 @@ create_lab_extra_subnet    = false
 manage_classroom_secret    = true
 create_terraform_runner_sa = true
 # Keep false while not running cluster labs; flip true + apply when waking portfolio-lab.
-enable_gke = true
+enable_gke = false
