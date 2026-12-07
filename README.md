@@ -1,48 +1,76 @@
 # portfolio-infra
 
-Infrastructure, Kubernetes packaging, and observability dashboards for [https://anadi.space](https://anadi.space). Separate from the Next.js app (`Portfolio`) and the CDC analytics stack (`portfolio-data`).
+Infrastructure as code for [anadi.space](https://anadi.space): Terraform for Google Cloud, a Helm chart for Kubernetes, and a Grafana Cloud dashboard.
 
-Layout follows a standard platform pattern: **one Terraform root for the shared Google Cloud platform**, **one Helm chart installed per namespace (`learn-dev` and `learn-prod`)**, and **Dashboards as Code** for Grafana Cloud.
+> **Status: reference material.** In December 2026 production moved from Google Kubernetes Engine to Vercel to stop paying for idle compute. The GKE cluster was torn down and the Google Cloud project was deleted. The code here is kept as a complete, working example for the cloud, CI/CD, edge and observability lessons. The bonus lesson [Moving off GKE to Vercel](https://anadi.space/learn/engineering/move-to-vercel) explains why, and the order the teardown ran in.
 
-| Folder | Responsibility |
+## What is inside
+
+| Path | Contents |
 |---|---|
-| `terraform/envs/platform` | Shared GCP project resources: custom VPC, Workload Identity runners, Google Secret Manager slots, and optional GKE cluster (`enable_gke`) |
-| `terraform/modules/` | Reusable modules (`portfolio_network`, `portfolio_secrets`, `portfolio_runner`, `portfolio_gke`) |
-| `charts/portfolio-web/` | Complete Helm chart (`Deployment`, `Service`, `Ingress` with Cloudflare Origin TLS, `ExternalSecret`) plus `values-dev.yaml` (`dev.anadi.space`) and `values-prod.yaml` (`anadi.space`) |
-| `k8s/external-secrets/` | `ClusterSecretStore` connecting External Secrets Operator on GKE to Google Secret Manager |
-| `grafana/` | Importable 6-panel Grafana Cloud dashboard JSON (`anadi-space-production-health.json`) |
+| [`terraform/envs/platform`](terraform/envs/platform) | One Terraform root for the shared platform: a custom VPC, a Workload Identity runner for GitHub Actions, Secret Manager slots, and an optional GKE cluster (`enable_gke`) |
+| [`terraform/modules`](terraform/modules) | Reusable modules: `portfolio_network`, `portfolio_secrets`, `portfolio_runner`, `portfolio_gke` |
+| [`charts/portfolio-web`](charts/portfolio-web) | Helm chart for the Next.js app: Deployment, Service, Ingress with Cloudflare Origin TLS, and an ExternalSecret, with `values-dev.yaml` and `values-prod.yaml` |
+| [`k8s`](k8s) | `ClusterSecretStore` connecting External Secrets Operator to Google Secret Manager |
+| [`grafana`](grafana) | Importable production health dashboard (golden signals) |
+| [`.github/workflows`](.github/workflows) | `terraform plan` on pull requests and `terraform apply` from `main`, authenticated with Workload Identity Federation (no long-lived keys) |
 
-## Soft wall (this classroom)
+## Design
 
 ```text
 One GCP project
-  └── one custom VPC + GKE cluster (portfolio-lab, gated by enable_gke)
-        ├── namespace learn-dev   <- Helm + ExternalSecret (dev.anadi.space)
-        └── namespace learn-prod  <- Helm + ExternalSecret (anadi.space)
+  └── one custom VPC
+        └── GKE cluster (gated by enable_gke)
+              ├── namespace learn-dev   ← Helm release, dev.anadi.space
+              └── namespace learn-prod  ← Helm release, anadi.space
 
-Terraform owns the cloud underneath: VPC, IAM / Workload Identity, GKE, and Secret Manager slots.
-Environment differences (hostnames, replica counts, secret prefixes) live in Helm values + GitHub Actions.
+Terraform owns the cloud: network, IAM and Workload Identity, GKE, Secret Manager slots.
+Helm values own the environment differences: hostnames, replicas, secret prefixes.
 ```
 
-Companies that require a **hard wall** give production its own GCP project, VPC, and cluster. We teach both patterns in the curriculum while running a soft wall (and sleeping GKE with `enable_gke = false` when idle) to keep cloud spend minimal.
+This is a **soft wall**: dev and prod share a project and a cluster and are separated by namespace. Companies that need a hard wall give production its own project, network and cluster. The lessons cover both. A soft wall plus `enable_gke = false` while idle kept the classroom cheap.
 
-## Companion lessons on `anadi.space`
+## Run it in your own project
 
-- [Chapter 12: Cloud accounts, networks, and secrets](https://anadi.space/learn/engineering/platform-cloud)
-- [Chapter 13: Helm, Git, and CI/CD](https://anadi.space/learn/engineering/helm-git-cicd)
-- [Chapter 14: CDN, DNS, and the edge](https://anadi.space/learn/engineering/cdn-edge)
-- [Chapter 15: Monitoring and observability](https://anadi.space/learn/engineering/observability)
+Everything in this repo is parameterised. You need your own Google Cloud project and a GCS bucket for Terraform state.
 
-## Reproduce in your own GCP project
+1. Fork the repo.
+2. In [`terraform/envs/platform/versions.tf`](terraform/envs/platform/versions.tf), point the `gcs` backend at your own bucket.
+3. Set your project:
 
-The live state bucket, Workload Identity bindings, and GKE cluster belong to the author's GCP project. To run these labs yourself, fork this repository and point `project_id` and backend state at your own free-tier GCP project:
+   ```bash
+   cd terraform/envs/platform
+   cp terraform.tfvars.example terraform.tfvars   # set project_id
+   gcloud auth application-default login
+   terraform init
+   terraform plan
+   ```
 
-```bash
-cd terraform/envs/platform
-cp terraform.tfvars.example terraform.tfvars
-# set your own project_id
-terraform init
-terraform plan
-```
+4. To use the GitHub workflows, update the Workload Identity provider and service account in [`.github/workflows`](.github/workflows), and bind the provider to your own repository.
 
-See [`terraform/README.md`](terraform/README.md) for details.
+See [`terraform/README.md`](terraform/README.md) for the full walkthrough. The Helm chart expects the image from the [portfolio](https://github.com/anadi2311/portfolio) repo's Dockerfile.
+
+Expect real cost while GKE runs. Set `enable_gke = false` and apply when you are not using the cluster.
+
+## Security
+
+- No Terraform state, `terraform.tfvars` or credentials are committed; `.gitignore` excludes them.
+- CI authenticates with short-lived OIDC tokens. The service account trusts only this repository.
+- Application secrets live in Secret Manager and reach pods through External Secrets, not through values files.
+
+To report a vulnerability, email [anadi.pandharkar5@gmail.com](mailto:anadi.pandharkar5@gmail.com).
+
+## Companion lessons
+
+- [Cloud accounts, networks, and secrets](https://anadi.space/learn/engineering/platform-cloud)
+- [Helm, Git, and CI/CD](https://anadi.space/learn/engineering/helm-git-cicd)
+- [CDN, DNS, and the edge](https://anadi.space/learn/engineering/cdn-edge)
+- [Monitoring and observability](https://anadi.space/learn/engineering/observability)
+- [Moving off GKE to Vercel](https://anadi.space/learn/engineering/move-to-vercel)
+
+## Related repositories
+
+| Repository | Contents |
+|---|---|
+| [portfolio](https://github.com/anadi2311/portfolio) | The Next.js app and all 28 lessons |
+| [portfolio-data](https://github.com/anadi2311/portfolio-data) | Change data capture and analytics lab |
