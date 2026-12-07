@@ -74,3 +74,7 @@ To report a vulnerability, email [anadi.pandharkar5@gmail.com](mailto:anadi.pand
 |---|---|
 | [portfolio](https://github.com/anadi2311/portfolio) | The Next.js app and all 28 lessons |
 | [portfolio-data](https://github.com/anadi2311/portfolio-data) | Change data capture and analytics lab |
+
+## License
+
+[MIT](LICENSE)
